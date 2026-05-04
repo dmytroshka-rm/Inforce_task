@@ -4,7 +4,11 @@
       "Bash(git checkout:*)",
       "Bash(pip install:*)",
       "Bash(alembic init:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "WebFetch(domain:openai.com)",
+      "WebSearch",
+      "WebFetch(domain:developers.openai.com)",
+      "WebFetch(domain:devtk.ai)"
     ]
   }
 }
