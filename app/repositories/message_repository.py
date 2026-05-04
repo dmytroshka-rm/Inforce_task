@@ -28,7 +28,7 @@ class MessageRepository:
             cost=cost,
         )
         self._db.add(message)
-        await self._db.commit()
+        await self._db.flush()
         await self._db.refresh(message)
         return message
 
@@ -47,6 +47,24 @@ class MessageRepository:
         )
         result = await self._db.execute(query)
         return float(result.scalar_one())
+
+    async def get_all_session_stats(self) -> dict[uuid.UUID, dict]:
+        query = (
+            select(
+                Message.session_id,
+                func.count(Message.id).label("message_count"),
+                func.coalesce(func.sum(Message.cost), 0.0).label("total_cost"),
+            )
+            .group_by(Message.session_id)
+        )
+        result = await self._db.execute(query)
+        return {
+            row.session_id: {
+                "message_count": row.message_count,
+                "total_cost": float(row.total_cost),
+            }
+            for row in result.all()
+        }
 
     async def get_session_total_tokens(self, session_id: uuid.UUID) -> int:
         query = select(
